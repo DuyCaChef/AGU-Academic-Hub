@@ -57,7 +57,9 @@ class CourseController extends Controller
         // Phân trang wishlist dùng tham số bty_page riêng để tránh xung đột với các tab khác
         $btyPage = (int) $request->get('bty_page', 1);
         $wishlistRepo = app(\App\Services\Bounties\Repositories\WishlistBountyRepository::class);
+        $wishlistTab = $request->input('wishlist_tab', 'all');
         $wishlistFilters = [
+            'tab'         => $wishlistTab,
             'ma_mon_hoc'  => $course->ma_mon_hoc,
             'trang_thai'  => $request->input('wishlist_status', 'TAT_CA'),
             'phan_loai'   => $request->input('wishlist_category'),
@@ -65,7 +67,11 @@ class CourseController extends Controller
             'page_name'   => 'bty_page',
             'page_number' => $btyPage,
         ];
-        $wishlistRequests = $wishlistRepo->getPaginatedWishlist($wishlistFilters, 8);
+        $wishlistRequests = $wishlistRepo->getPaginatedWishlist(
+            $wishlistFilters,
+            8,
+            $request->user()?->ma_nguoi_dung
+        );
         $wishlistRequests->appends($request->query());
 
         return Inertia::render('Courses/Show', [
@@ -83,6 +89,7 @@ class CourseController extends Controller
                 'wishlist_status'   => $request->input('wishlist_status', 'TAT_CA'),
                 'wishlist_category' => $request->input('wishlist_category'),
                 'wishlist_sort'     => $request->input('wishlist_sort', 'moi_nhat'),
+                'wishlist_tab'      => $wishlistTab,
             ],
         ]);
     }

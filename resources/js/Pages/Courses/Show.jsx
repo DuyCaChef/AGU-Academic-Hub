@@ -153,6 +153,7 @@ function CourseShowInner({
     const [wishlistStatus, setWishlistStatus] = useState(safeFilters.wishlist_status || "TAT_CA");
     const [wishlistCategory, setWishlistCategory] = useState(safeFilters.wishlist_category || "ALL");
     const [wishlistSort, setWishlistSort] = useState(safeFilters.wishlist_sort || "moi_nhat");
+    const [wishlistTab, setWishlistTab] = useState(safeFilters.wishlist_tab || "all");
 
     // Kích hoạt truy vấn lọc & phân trang tới backend
     const applyFilters = useCallback(
@@ -169,6 +170,7 @@ function CourseShowInner({
                 wishlist_status: typeof newFilters.wishlist_status === "string" ? newFilters.wishlist_status : wishlistStatus,
                 wishlist_category: typeof newFilters.wishlist_category === "string" ? newFilters.wishlist_category : wishlistCategory,
                 wishlist_sort: typeof newFilters.wishlist_sort === "string" ? newFilters.wishlist_sort : wishlistSort,
+                wishlist_tab: typeof newFilters.wishlist_tab === "string" ? newFilters.wishlist_tab : wishlistTab,
             };
 
             // Phân trang riêng biệt cho từng tab: tránh xung đột query param page dùng chung
@@ -197,6 +199,7 @@ function CourseShowInner({
             if (!queryParams.wishlist_status || queryParams.wishlist_status === "TAT_CA") delete queryParams.wishlist_status;
             if (!queryParams.wishlist_category || queryParams.wishlist_category === "ALL") delete queryParams.wishlist_category;
             if (!queryParams.wishlist_sort || queryParams.wishlist_sort === "moi_nhat") delete queryParams.wishlist_sort;
+            if (!queryParams.wishlist_tab || queryParams.wishlist_tab === "all") delete queryParams.wishlist_tab;
             // Xóa tham số page mặc định = 1 để giữ URL gọn
             if (queryParams.doc_page === 1) delete queryParams.doc_page;
             if (queryParams.rev_page === 1) delete queryParams.rev_page;
@@ -213,7 +216,7 @@ function CourseShowInner({
                 }
             );
         },
-        [course?.ma_hoc_phan, search, category, sort, activeTab, wishlistStatus, wishlistCategory, wishlistSort]
+        [course?.ma_hoc_phan, search, category, sort, activeTab, wishlistStatus, wishlistCategory, wishlistSort, wishlistTab]
     );
 
     // Debounced search cho tài liệu
@@ -259,6 +262,16 @@ function CourseShowInner({
         const val = e.target.value;
         setWishlistSort(val);
         applyFilters({ wishlist_sort: val, tab: "wishlist" });
+    };
+
+    const handleWishlistTabChange = (tab) => {
+        if (tab === "my_contributions" && !currentUser) {
+            router.visit(route("login"));
+            return;
+        }
+
+        setWishlistTab(tab);
+        applyFilters({ wishlist_tab: tab, tab: "wishlist" });
     };
 
     // Tương tác Community Voting (Phase 3B2)
@@ -1212,6 +1225,30 @@ function CourseShowInner({
                         {/* 2. Toolbar & Bộ lọc Wishlist */}
                         <div className="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs space-y-4">
                             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                                <div className="flex items-center gap-1.5 rounded-xl bg-slate-100 p-1 overflow-x-auto">
+                                    {[
+                                        { key: "all", label: "Tất cả yêu cầu" },
+                                        { key: "my_contributions", label: "Tài liệu tôi đã đóng góp", icon: Send },
+                                    ].map((item) => {
+                                        const TabIcon = item.icon;
+                                        return (
+                                            <button
+                                                key={item.key}
+                                                type="button"
+                                                onClick={() => handleWishlistTabChange(item.key)}
+                                                className={`inline-flex items-center gap-2 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors shrink-0 ${
+                                                    wishlistTab === item.key
+                                                        ? "bg-white text-[#005baa] shadow-2xs"
+                                                        : "text-slate-600 hover:text-slate-900"
+                                                }`}
+                                            >
+                                                {TabIcon && <TabIcon size={14} />}
+                                                <span>{item.label}</span>
+                                            </button>
+                                        );
+                                    })}
+                                </div>
+
                                 {/* Lọc trạng thái */}
                                 <div className="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl overflow-x-auto">
                                     {[
@@ -1412,10 +1449,14 @@ function CourseShowInner({
                                         <Coins size={28} />
                                     </div>
                                     <h3 className="text-base font-bold text-slate-800">
-                                        Chưa có yêu cầu tài liệu nào cho học phần này
+                                        {wishlistTab === "my_contributions"
+                                            ? "Bạn chưa đóng góp tài liệu cho yêu cầu nào"
+                                            : "Chưa có yêu cầu tài liệu nào cho học phần này"}
                                     </h3>
                                     <p className="mt-1.5 text-xs text-slate-500 max-w-md mx-auto leading-relaxed">
-                                        Bạn đang cần tìm đề thi các năm trước, đề cương chi tiết hay bài tập lớn? Hãy tạo yêu cầu và treo thưởng Bounty ngay để các bạn sinh viên hỗ trợ.
+                                        {wishlistTab === "my_contributions"
+                                            ? "Các yêu cầu bạn đã tham gia đóng góp tài liệu trong học phần này sẽ xuất hiện tại đây."
+                                            : "Bạn đang cần tìm đề thi các năm trước, đề cương chi tiết hay bài tập lớn? Hãy tạo yêu cầu và treo thưởng Bounty ngay để các bạn sinh viên hỗ trợ."}
                                     </p>
                                     <div className="mt-5">
                                         {isStaff ? (
