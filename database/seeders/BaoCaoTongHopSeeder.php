@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Services\Documents\DocumentDeduplicationEvaluator;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
@@ -291,7 +292,7 @@ class BaoCaoTongHopSeeder extends Seeder
     private function seedUsersAndRawStudents(array $facultyIds, $now): array
     {
         $sampleRaw     = DB::table('danh_sach_sinh_vien_raw')->first();
-        $isRawHashed   = $sampleRaw && str_starts_with((string) $sampleRaw->mat_khau_mac_dinh, '$2');
+        $isRawHashed   = $sampleRaw ? str_starts_with((string) $sampleRaw->mat_khau_mac_dinh, '$2') : true;
         $rawDefaultPwd = $isRawHashed ? Hash::make('Agu@123456') : 'Agu@123456';
         $sharedPwdHash = Hash::make('Password@123456');
 
@@ -340,17 +341,38 @@ class BaoCaoTongHopSeeder extends Seeder
             ['mssv' => 'DVN215210', 'ho_ten' => 'Hồ Thị Yến Nhi',      'khoa' => 'DLVH', 'diem' => 175, 'uy_tin' => 50,  'vi_pham' => 1],
         ];
 
+        $warnDefault = $this->pickEnum('nguoi_dung', 'muc_canh_bao', ['KHONG_CO', 'BINH_THUONG', 'NONE'], 'KHONG_CO');
+        $warnLevel1  = $this->pickEnum('nguoi_dung', 'muc_canh_bao', ['CANH_CAO', 'CANH_BAO_1', 'MUC_1', 'WARNING'], $warnDefault);
+
+        $superAdminId = DB::table('nguoi_dung')->where('cap_quan_tri', 'TOI_CAO')->value('ma_nguoi_dung');
+        if (! $superAdminId) {
+            $superAdminId = $this->upsertUser([
+                'ma_khoa'            => null,
+                'ho_ten'             => 'Quản trị viên Hệ thống',
+                'email'              => 'admin@agu.edu.vn',
+                'mssv'               => null,
+                'mat_khau'           => Hash::make('Admin@123456'),
+                'vai_tro'            => 'QUAN_TRI_VIEN',
+                'cap_quan_tri'       => 'TOI_CAO',
+                'trang_thai'         => 'DANG_HOAT_DONG',
+                'ly_do_khoa'         => null,
+                'so_lan_vi_pham'     => 0,
+                'muc_canh_bao'       => $warnDefault,
+                'diem_uy_tin'        => 500,
+                'xac_thuc_email_luc' => $now->copy()->subDays(30),
+                'nam_tot_nghiep'     => null,
+            ], $now);
+            $this->upsertWallet($superAdminId, 1000, 0, $now);
+        }
+
         $userMap = [
-            'super_admin' => DB::table('nguoi_dung')->where('cap_quan_tri', 'TOI_CAO')->value('ma_nguoi_dung') ?? 7,
+            'super_admin' => $superAdminId,
             'students'    => [],
             'mods'        => [],
             'admins'      => [],
             'alumni_ok'   => [],
             'alumni_wait' => [],
         ];
-
-        $warnDefault = $this->pickEnum('nguoi_dung', 'muc_canh_bao', ['KHONG_CO', 'BINH_THUONG', 'NONE'], 'KHONG_CO');
-        $warnLevel1  = $this->pickEnum('nguoi_dung', 'muc_canh_bao', ['CANH_CAO', 'CANH_BAO_1', 'MUC_1', 'WARNING'], $warnDefault);
 
         foreach ($activeStudents as $sv) {
             $email = strtolower($sv['mssv']) . '@student.agu.edu.vn';
@@ -629,8 +651,11 @@ class BaoCaoTongHopSeeder extends Seeder
         $catDoAn     = $this->pickEnum('tai_lieu', 'phan_loai', ['DO_AN'], 'DO_AN');
 
         $stApproved  = $this->pickEnum('tai_lieu', 'trang_thai', ['DA_DUYET'], 'DA_DUYET');
+        $stPending   = $this->pickEnum('tai_lieu', 'trang_thai', ['CHO_DUYET'], $stApproved);
         $stTempHide  = $this->pickEnum('tai_lieu', 'trang_thai', ['TAM_AN_KIEM_TRA', 'TAM_AN', 'CHO_DUYET'], $stApproved);
         $nguonTacGia = $this->pickEnum('tai_lieu', 'nguon_xoa', ['TAC_GIA', 'NGUOI_DANG', 'QUAN_TRI_VIEN'], 'TAC_GIA');
+        /** @var DocumentDeduplicationEvaluator $dedupEvaluator */
+        $dedupEvaluator = app(DocumentDeduplicationEvaluator::class);
 
         $docSpecs = [
             [
@@ -741,6 +766,27 @@ class BaoCaoTongHopSeeder extends Seeder
                 ],
             ],
             [
+                'key'        => 'simhash_layer2_warning',
+                'course'     => 'DAT201',
+                'uploader'   => $svThao,
+                'title'      => 'Tài liệu thực hành Python Pandas và Scikit-Learn cho Khoa học dữ liệu (Bản tổng hợp)',
+                'desc'       => 'Tài liệu có nội dung tương đồng trên 85% với giáo trình gốc trong môn học, minh họa cảnh báo Bức tường 2 (SimHash 64-bit).',
+                'type'       => 'pdf',
+                'cat'        => $catBaiGiang,
+                'version'    => '1.0',
+                'downloads'  => 0,
+                'likes'      => 0,
+                'reports'    => 0,
+                'status'     => $stPending,
+                'created_at' => $now->copy()->subHours(3),
+                'lines'      => [
+                    'GIAO TRINH THUC HANH KHAI PHA DU LIEU VOI PYTHON (DAT201)',
+                    '1. Lam sach du lieu voi thu vien Pandas: xu ly gia tri NaN va ngoai lai.',
+                    '2. Chia tap du lieu Train/Test theo ty le 80/20 voi train_test_split.',
+                    '3. Danh gia mo hinh bang Confusion Matrix, Precision, Recall, F1-Score K22.',
+                ],
+            ],
+            [
                 'key'        => 'pdf_haccp',
                 'course'     => 'FST301',
                 'uploader'   => $svPhat,
@@ -842,13 +888,26 @@ class BaoCaoTongHopSeeder extends Seeder
                 File::put($absPath, implode("\n", $spec['lines']));
             }
 
-            $sha256  = hash_file('sha256', $absPath);
-            $sizeKb  = max(1, (int) ceil(filesize($absPath) / 1024));
-            $simHash = $this->computeSimHash64(implode(' ', $spec['lines']));
+            $sha256     = hash_file('sha256', $absPath);
+            $sizeKb     = max(1, (int) ceil(filesize($absPath) / 1024));
+            $courseId   = (int) $courseIds[$spec['course']];
+            $evalResult = $dedupEvaluator->evaluateFileSimilarity(
+                maMonHoc: $courseId,
+                filePath: $absPath,
+                extension: $spec['type']
+            );
+            $simHash    = $evalResult['sim_hash'];
+
+            $statusReason = $spec['ly_do_tt'] ?? null;
+            if ($statusReason === null && $evalResult['has_high_similarity'] && $evalResult['matched_document']) {
+                $matched = $evalResult['matched_document'];
+                $percent = round($evalResult['highest_similarity'] * 100, 1);
+                $statusReason = "Cảnh báo Lớp 2: Tương đồng {$percent}% với tài liệu #{$matched->ma_tai_lieu} ({$matched->tieu_de})";
+            }
 
             $docId = DB::table('tai_lieu')->insertGetId([
                 'ma_tai_lieu_goc'     => null,
-                'ma_mon_hoc'          => $courseIds[$spec['course']],
+                'ma_mon_hoc'          => $courseId,
                 'ma_nguoi_dang'       => $spec['uploader'],
                 'tieu_de'             => $spec['title'],
                 'mo_ta'               => $spec['desc'],
@@ -863,7 +922,7 @@ class BaoCaoTongHopSeeder extends Seeder
                 'luot_thich'          => $spec['likes'],
                 'so_bao_cao_hop_le'   => $spec['reports'],
                 'trang_thai'          => $spec['status'],
-                'ly_do_trang_thai'    => $spec['ly_do_tt'] ?? null,
+                'ly_do_trang_thai'    => $statusReason,
                 'tu_dong_chuyen_luc'  => null,
                 'created_at'          => $spec['created_at'],
                 'updated_at'          => $spec['created_at'],
@@ -891,6 +950,12 @@ class BaoCaoTongHopSeeder extends Seeder
                 'TC04: Kiem tra gioi han tan suat dang nhap (Rate Limiting 5 lan/phut).',
             ];
             $this->createRealPdfFile($v11Abs, $v11Title, $v11Lines);
+            $v11Eval = $dedupEvaluator->evaluateFileSimilarity(
+                maMonHoc: (int) $courseIds['SWE302'],
+                filePath: $v11Abs,
+                extension: 'pdf',
+                excludeDocId: (int) $createdDocs['version_root']
+            );
 
             $createdDocs['version_v11'] = DB::table('tai_lieu')->insertGetId([
                 'ma_tai_lieu_goc'   => $createdDocs['version_root'],
@@ -902,7 +967,7 @@ class BaoCaoTongHopSeeder extends Seeder
                 'dinh_dang_tep'     => 'pdf',
                 'dung_luong_kb'     => max(1, (int) ceil(filesize($v11Abs) / 1024)),
                 'ma_bam_file'       => hash_file('sha256', $v11Abs),
-                'chu_ky_noi_dung'   => $this->computeSimHash64(implode(' ', $v11Lines)),
+                'chu_ky_noi_dung'   => $v11Eval['sim_hash'],
                 'phan_loai'         => $catBaiTap,
                 'phien_ban'         => '1.1',
                 'luot_tai'          => 4,
@@ -1674,28 +1739,6 @@ class BaoCaoTongHopSeeder extends Seeder
 
         $fallbackPng = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==');
         File::put($absPath, $fallbackPng);
-    }
-
-    private function computeSimHash64(string $text): string
-    {
-        $words = preg_split('/\s+/u', mb_strtolower($this->toAscii($text))) ?: [];
-        $v = array_fill(0, 64, 0);
-        foreach ($words as $w) {
-            if ($w === '') {
-                continue;
-            }
-            $h1 = crc32($w);
-            $h2 = crc32(strrev($w) . '_agu');
-            for ($i = 0; $i < 32; $i++) {
-                $v[$i]      += (($h1 >> $i) & 1) ? 1 : -1;
-                $v[$i + 32] += (($h2 >> $i) & 1) ? 1 : -1;
-            }
-        }
-        $bits = '';
-        for ($i = 0; $i < 64; $i++) {
-            $bits .= $v[$i] >= 0 ? '1' : '0';
-        }
-        return $bits;
     }
 
     private function toAscii(string $str): string

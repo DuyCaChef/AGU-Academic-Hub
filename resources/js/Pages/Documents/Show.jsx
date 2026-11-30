@@ -40,10 +40,15 @@ export default function Show({ document }) {
     const [isPdfExpanded, setIsPdfExpanded] = useState(false);
     const [isCopiedHash, setIsCopiedHash] = useState(false);
     const [isCopiedLink, setIsCopiedLink] = useState(false);
+    const [isDeleting, setIsDeleting] = useState(false);
 
-    const isAuthor = currentUser && (currentUser.ma_nguoi_dung === document.ma_nguoi_dang || currentUser.id === document.ma_nguoi_dang);
+    const isAuthor = currentUser && (currentUser.ma_nguoi_dang === document.ma_nguoi_dang || currentUser.id === document.ma_nguoi_dang);
     const isCommunityOwned = downloadsCount >= 10 || upvotesCount >= 10;
     const isPdf = (document.dinh_dang_tep || '').toLowerCase() === 'pdf';
+
+    const createdAt = document.created_at ? new Date(document.created_at) : null;
+    const isWithin24Hours = Boolean(createdAt && !Number.isNaN(createdAt.getTime()) && createdAt.getTime() >= Date.now() - (24 * 60 * 60 * 1000));
+    const canAuthorSelfDelete = Boolean(isAuthor && downloadsCount === 0 && isWithin24Hours);
 
     // Format file size
     const formatFileSize = (kb) => {
@@ -134,6 +139,28 @@ export default function Show({ document }) {
     // Handle Download click (Optimistic UI count increment)
     const handleDownloadClick = () => {
         setDownloadsCount((prev) => prev + 1);
+    };
+
+    const handleAuthorSelfDelete = () => {
+        if (!canAuthorSelfDelete || isDeleting) return;
+
+        const reason = window.prompt('Nhập lý do xóa tài liệu:');
+        if (reason === null) return;
+
+        const trimmedReason = reason.trim();
+        if (!trimmedReason) {
+            window.alert('Vui lòng nhập lý do xóa tài liệu.');
+            return;
+        }
+
+        if (!window.confirm(`Xác nhận chuyển tài liệu "${document.tieu_de}" vào thùng rác?`)) return;
+
+        setIsDeleting(true);
+        router.delete(route('documents.destroy', document.ma_tai_lieu), {
+            data: { reason: trimmedReason },
+            preserveScroll: true,
+            onFinish: () => setIsDeleting(false),
+        });
     };
 
     // Copy SHA-256 hash
@@ -442,6 +469,25 @@ export default function Show({ document }) {
                                 )}
                             </button>
                         </div>
+
+                        {isAuthor && (
+                            <div className="border-t border-border-default pt-4">
+                                <button
+                                    type="button"
+                                    onClick={handleAuthorSelfDelete}
+                                    disabled={!canAuthorSelfDelete || isDeleting}
+                                    className="w-full flex items-center justify-center gap-2 rounded-lg border border-semantic-danger/20 bg-semantic-danger/5 px-3 py-2.5 text-xs font-semibold text-semantic-danger transition-colors hover:bg-semantic-danger/10 disabled:cursor-not-allowed disabled:border-border-default disabled:bg-surface-page disabled:text-text-secondary/60"
+                                >
+                                    <Trash2 size={15} />
+                                    <span>{isDeleting ? 'Đang xóa...' : 'Tự xóa tài liệu'}</span>
+                                </button>
+                                {!canAuthorSelfDelete && (
+                                    <p className="mt-2 text-center text-[11px] leading-4 text-text-secondary">
+                                        Chỉ có thể tự xóa trong 24 giờ đầu khi tài liệu chưa có lượt tải
+                                    </p>
+                                )}
+                            </div>
+                        )}
 
                         {/* Report Violation Button (TSK-105: hidden if current user is author) */}
                         {!isAuthor && (
