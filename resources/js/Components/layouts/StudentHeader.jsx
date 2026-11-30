@@ -19,6 +19,7 @@ import {
     Hash,
     ArrowRight,
     Award,
+    FolderOpen,
 } from 'lucide-react';
 
 
@@ -321,6 +322,16 @@ export default function StudentHeader({
                                         className='flex w-full items-center gap-3 px-4 py-2.5 text-left text-sm text-text-secondary transition-colors hover:bg-surface-page hover:text-brand-primary'
                                     >
                                         <ShieldCheck size={16} className="text-emerald-600" /> Thiết lập tài khoản
+                                    </Link>
+
+                                    {/* Tài liệu của tôi */}
+                                    <Link
+                                        href={typeof route === 'function' && route().has('documents.my-documents') ? route('documents.my-documents') : '/tai-lieu/cua-toi'}
+                                        role='menuitem'
+                                        onClick={() => setIsUserMenuOpen(false)}
+                                        className='flex w-full items-center gap-3 px-4 py-2.5 text-left text-sm text-text-secondary transition-colors hover:bg-surface-page hover:text-brand-primary'
+                                    >
+                                        <FolderOpen size={16} className="text-[#005BAA]" /> Tài liệu của tôi
                                     </Link>
 
                                     {/* Săn thưởng tài liệu hoặc Duyệt Bounty */}

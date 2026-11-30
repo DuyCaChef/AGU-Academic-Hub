@@ -32,10 +32,9 @@ class DecideRemovalRequestAction
             $now = now();
             $approved = ($action === 'APPROVE');
 
-            $threshold = config('documents.community_ownership_download_threshold', 10);
-            if ($approved && $removalRequest->taiLieu->luot_tai < $threshold) {
+            if ($approved && $removalRequest->taiLieu->trashed()) {
                 throw ValidationException::withMessages([
-                    'document' => 'Tài liệu không còn đáp ứng điều kiện sở hữu cộng đồng để được gỡ.',
+                    'document' => 'Tài liệu này đã được chuyển vào thùng rác trước đó.',
                 ]);
             }
 

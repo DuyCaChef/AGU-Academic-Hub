@@ -7,6 +7,7 @@ import {
     BookOpen,
     GraduationCap,
     CloudUpload,
+    FolderOpen,
     Coins,
     ShieldCheck,
     X,
@@ -85,6 +86,11 @@ export default function StudentSidebar({
             label: "Danh sách khoa",
             href: "/khoa",
             icon: GraduationCap,
+        },
+        {
+            label: "Tài liệu của tôi",
+            href: "/tai-lieu/cua-toi",
+            icon: FolderOpen,
         },
         {
             label: "Đăng tài liệu",

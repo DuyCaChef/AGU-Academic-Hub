@@ -26,6 +26,7 @@ import {
     FileCheck,
     Info,
     ArrowRight,
+    Trash2,
 } from 'lucide-react';
 
 export default function Show({ document }) {
@@ -42,7 +43,7 @@ export default function Show({ document }) {
     const [isCopiedLink, setIsCopiedLink] = useState(false);
     const [isDeleting, setIsDeleting] = useState(false);
 
-    const isAuthor = currentUser && (currentUser.ma_nguoi_dang === document.ma_nguoi_dang || currentUser.id === document.ma_nguoi_dang);
+    const isAuthor = currentUser && (currentUser.ma_nguoi_dung === document.ma_nguoi_dang || currentUser.id === document.ma_nguoi_dang);
     const isCommunityOwned = downloadsCount >= 10 || upvotesCount >= 10;
     const isPdf = (document.dinh_dang_tep || '').toLowerCase() === 'pdf';
 
