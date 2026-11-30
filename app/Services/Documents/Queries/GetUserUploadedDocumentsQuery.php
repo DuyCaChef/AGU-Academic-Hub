@@ -107,6 +107,19 @@ class GetUserUploadedDocumentsQuery
             }
 
             $isCommunityOwned = ((int) $doc->luot_tai) >= $threshold;
+            $isPast24h = (bool) $doc->created_at?->lt(now()->subDay());
+            $hasDownloads = ((int) $doc->luot_tai) > 0;
+
+            $communityAdvisory = null;
+            if (!$isCommunityOwned && $removalCheck['allowed']) {
+                if (!$isPast24h && $hasDownloads) {
+                    $communityAdvisory = "Tài liệu vẫn còn trong 24 giờ đầu nhưng đã phát sinh {$doc->luot_tai} lượt tải (chưa đạt ngưỡng sở hữu cộng đồng {$threshold} lượt tải) nên không thể tự xóa trực tiếp. Đơn xin gỡ sẽ được chuyển tới Kiểm duyệt viên xem xét.";
+                } elseif ($isPast24h && !$hasDownloads) {
+                    $communityAdvisory = "Tài liệu chưa phát sinh lượt tải nhưng đã quá thời hạn tự xóa 24 giờ đầu nên không thể tự xóa trực tiếp. Đơn xin gỡ sẽ được chuyển tới Kiểm duyệt viên xem xét.";
+                } else {
+                    $communityAdvisory = "Tài liệu đã quá thời hạn 24 giờ đầu và có {$doc->luot_tai}/{$threshold} lượt tải (chưa đạt ngưỡng sở hữu cộng đồng) nên đơn xin gỡ sẽ được chuyển tới Kiểm duyệt viên xem xét.";
+                }
+            }
 
             return [
                 'ma_tai_lieu'       => $doc->ma_tai_lieu,
@@ -148,9 +161,7 @@ class GetUserUploadedDocumentsQuery
                     'can_request_removal'            => (bool) ($removalCheck['allowed'] && !$hasPendingRemoval),
                     'has_pending_removal'            => (bool) $hasPendingRemoval,
                     'is_community_owned'             => $isCommunityOwned,
-                    'community_advisory'             => (!$isCommunityOwned && $removalCheck['allowed'])
-                        ? "Tài liệu hiện có {$doc->luot_tai}/{$threshold} lượt tải (chưa thuộc sở hữu cộng đồng), nhưng đã hết thời hạn tự xóa 24h hoặc đã phát sinh lượt tải nên đơn gỡ sẽ được gửi tới Kiểm duyệt viên xem xét."
-                        : null,
+                    'community_advisory'             => $communityAdvisory,
                     'request_removal_block_reason'   => $hasPendingRemoval
                         ? 'Tài liệu đang có một yêu cầu gỡ bỏ chờ Ban kiểm duyệt xử lý.'
                         : ($removalCheck['allowed'] ? null : $removalCheck['message']),
