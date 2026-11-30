@@ -1280,7 +1280,7 @@ class BaoCaoTongHopSeeder extends Seeder
                 $this->recordTransaction($walletNam->ma_vi, $txHold, 80, -80, 80, 'YEU_CAU_TAI_LIEU', $bountyOpenId, "hold_bounty_{$bountyOpenId}", 'Đóng băng 80 điểm thưởng cho yêu cầu tìm đề thi COS305', $now->copy()->subDays(2));
             }
 
-            $dapUng1 = DB::table('dap_ung_yeu_cau_tai_lieu')->insertGetId([
+            DB::table('dap_ung_yeu_cau_tai_lieu')->insert([
                 'ma_yeu_cau'        => $bountyOpenId,
                 'ma_tai_lieu'       => $docs['community_owned'],
                 'ma_nguoi_dong_gop' => $svThao,
@@ -1298,29 +1298,6 @@ class BaoCaoTongHopSeeder extends Seeder
                 'ghi_chu_dong_gop'  => 'Anh gửi tài liệu hướng dẫn giải tay A* và Minimax khóa trước, em tham khảo nhé.',
                 'created_at'        => $now->copy()->subHours(8),
                 'updated_at'        => $now->copy()->subHours(8),
-            ]);
-
-            $editReqStatus = $this->pickEnum('yeu_cau_chinh_sua_dong_gop', 'trang_thai', ['DA_NOP_THAY_THE', 'CHO_XAC_NHAN', 'CHO_DUYET'], 'CHO_DUYET');
-            $editReqId = DB::table('yeu_cau_chinh_sua_dong_gop')->insertGetId([
-                'ma_yeu_cau'         => $bountyOpenId,
-                'ma_dap_ung'         => $dapUng1,
-                'ma_nguoi_yeu_cau'   => $svNam,
-                'ma_nguoi_dong_gop'  => $svThao,
-                'ly_do_chinh_sua'    => 'Nhờ bạn bổ sung thêm ví dụ tính độ lợi thông tin (Information Gain) của cây quyết định ID3 giúp mình nhé!',
-                'trang_thai'         => $editReqStatus,
-                'thoi_gian_phan_hoi' => $now->copy()->subHours(4),
-                'ngay_tao'           => $now->copy()->subHours(10),
-                'ngay_cap_nhat'      => $now->copy()->subHours(4),
-            ]);
-
-            DB::table('lan_nop_tai_lieu_thay_the')->insert([
-                'ma_yeu_cau_chinh_sua'        => $editReqId,
-                'ma_tai_lieu'                 => $docs['community_owned'],
-                'ma_nguoi_nop'                => $svThao,
-                'ghi_chu'                     => 'Mình đã bổ sung phụ lục 3 ví dụ giải tay cây quyết định ID3 ở cuối tài liệu.',
-                'la_phien_ban_duoc_chap_nhan' => 0,
-                'ngay_tao'                    => $now->copy()->subHours(4),
-                'ngay_cap_nhat'               => $now->copy()->subHours(4),
             ]);
         }
 
@@ -1385,6 +1362,29 @@ class BaoCaoTongHopSeeder extends Seeder
 
             DB::table('yeu_cau_tai_lieu')->where('ma_yeu_cau', $bountyDoneId)->update([
                 'ma_dap_ung_duoc_chon' => $dapUngWin,
+            ]);
+
+            // Yêu cầu chỉnh sửa/bổ sung sau hoàn thành (chuẩn TrangThaiYeuCauChinhSua::DANG_XU_LY)
+            $editReqId = DB::table('yeu_cau_chinh_sua_dong_gop')->insertGetId([
+                'ma_yeu_cau'         => $bountyDoneId,
+                'ma_dap_ung'         => $dapUngWin,
+                'ma_nguoi_yeu_cau'   => $svThao,
+                'ma_nguoi_dong_gop'  => $csvTrung,
+                'ly_do_chinh_sua'    => 'Nhờ anh bổ sung thêm bộ kịch bản kiểm thử API RESTful và kiểm thử bảo mật CSRF/XSS giúp nhóm em với ạ!',
+                'trang_thai'         => 'DANG_XU_LY',
+                'thoi_gian_phan_hoi' => $now->copy()->subHours(4),
+                'ngay_tao'           => $now->copy()->subHours(10),
+                'ngay_cap_nhat'      => $now->copy()->subHours(4),
+            ]);
+
+            DB::table('lan_nop_tai_lieu_thay_the')->insert([
+                'ma_yeu_cau_chinh_sua'        => $editReqId,
+                'ma_tai_lieu'                 => $docs['version_v11'],
+                'ma_nguoi_nop'                => $csvTrung,
+                'ghi_chu'                     => 'Anh đã bổ sung phụ lục 15 test case kiểm thử API RESTful và Rate Limiting trong bản v1.1 nhé.',
+                'la_phien_ban_duoc_chap_nhan' => 0,
+                'ngay_tao'                    => $now->copy()->subHours(4),
+                'ngay_cap_nhat'               => $now->copy()->subHours(4),
             ]);
 
             $walletTrung = DB::table('vi_diem')->where('ma_nguoi_dung', $csvTrung)->first();
@@ -1564,8 +1564,8 @@ class BaoCaoTongHopSeeder extends Seeder
         if (! DB::table('nhat_ky_kiem_toan')->where('mo_ta', 'Nạp dữ liệu báo cáo tổng hợp toàn hệ thống (40 tài khoản, 8 Khoa, 43 Ngành)')->exists()) {
             DB::table('nhat_ky_kiem_toan')->insert([
                 'ma_nguoi_thuc_hien' => $users['super_admin'],
-                'hanh_dong'          => 'SEED_BAO_CAO_TONG_HOP',
-                'loai_doi_tuong'     => 'HE_THONG',
+                'hanh_dong'          => 'NAP_SINH_VIEN_RAW',
+                'loai_doi_tuong'     => 'SINH_VIEN_RAW',
                 'ma_doi_tuong'       => 1,
                 'mo_ta'              => 'Nạp dữ liệu báo cáo tổng hợp toàn hệ thống (40 tài khoản, 8 Khoa, 43 Ngành)',
                 'du_lieu_cu'         => null,
@@ -1578,22 +1578,28 @@ class BaoCaoTongHopSeeder extends Seeder
 
         $notiItems = [
             [
-                'user'  => $svNam,
-                'loai'  => 'BOUNTY_NEW_SUBMISSION',
-                'title' => 'Có 2 tài liệu mới đáp ứng yêu cầu săn thưởng của bạn',
-                'body'  => 'Yêu cầu "[Săn thưởng] Đề thi mẫu + Đáp án chi tiết môn Trí tuệ nhân tạo K20–K21" vừa nhận được tài liệu đóng góp mới.',
+                'user'     => $svNam,
+                'loai'     => 'BOUNTY_CONTRIBUTED',
+                'category' => 'PERSONAL',
+                'url'      => '/yeu-cau-tai-lieu/1',
+                'title'    => 'Có 2 tài liệu mới đáp ứng yêu cầu săn thưởng của bạn',
+                'body'     => 'Yêu cầu "[Săn thưởng] Đề thi mẫu + Đáp án chi tiết môn Trí tuệ nhân tạo K20–K21" vừa nhận được tài liệu đóng góp mới.',
             ],
             [
-                'user'  => $svThao,
-                'loai'  => 'BOUNTY_EDIT_REQUEST',
-                'title' => 'Chủ yêu cầu đề nghị chỉnh sửa tài liệu đóng góp',
-                'body'  => 'Trương Hoàng Nam đề nghị bổ sung ví dụ tính độ lợi thông tin ID3 cho tài liệu đóng góp của bạn.',
+                'user'     => $svThao,
+                'loai'     => 'CORRECTION_REPLACEMENT_SUBMITTED',
+                'category' => 'PERSONAL',
+                'url'      => '/yeu-cau-tai-lieu/3',
+                'title'    => 'Có phiên bản tài liệu thay thế mới chờ nghiệm thu',
+                'body'     => 'Nguyễn Thành Trung đã gửi phiên bản thay thế v1.1 cho yêu cầu săn thưởng môn Kiểm thử phần mềm của bạn.',
             ],
             [
-                'user'  => $modId,
-                'loai'  => 'MODERATION_ALERT',
-                'title' => 'Có 5 hồ sơ KYC Cựu sinh viên và 3 báo cáo vi phạm mới chờ xử lý',
-                'body'  => 'Vui lòng kiểm tra hàng đợi xét duyệt KYC và Trung tâm báo cáo vi phạm hợp nhất.',
+                'user'     => $modId,
+                'loai'     => 'KYC_SUBMITTED',
+                'category' => 'WORK_ITEM',
+                'url'      => '/quan-tri/yeu-cau-xac-thuc',
+                'title'    => 'Có 5 hồ sơ KYC Cựu sinh viên và 3 báo cáo vi phạm mới chờ xử lý',
+                'body'     => 'Vui lòng kiểm tra hàng đợi xét duyệt KYC và Trung tâm báo cáo vi phạm hợp nhất.',
             ],
         ];
 
@@ -1606,7 +1612,14 @@ class BaoCaoTongHopSeeder extends Seeder
                     'loai'            => $n['loai'],
                     'tieu_de'         => $n['title'],
                     'noi_dung'        => $n['body'],
-                    'du_lieu'         => json_encode(['source' => 'BaoCaoTongHopSeeder'], JSON_UNESCAPED_UNICODE),
+                    'du_lieu'         => json_encode([
+                        'type'       => $n['loai'],
+                        'category'   => $n['category'],
+                        'title'      => $n['title'],
+                        'message'    => $n['body'],
+                        'action_url' => $n['url'],
+                        'source'     => 'BaoCaoTongHopSeeder',
+                    ], JSON_UNESCAPED_UNICODE),
                     'da_doc_luc'      => null,
                     'created_at'      => $now->copy()->subHour(),
                     'updated_at'      => $now->copy()->subHour(),

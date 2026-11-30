@@ -19,6 +19,7 @@ use App\Services\Documents\Actions\UploadDocumentAction;
 use App\Services\Documents\Actions\UpvoteDocumentAction;
 use App\Services\Documents\Queries\CheckDuplicateDocumentQuery;
 use App\Services\Documents\Queries\GetDocumentDetailQuery;
+use App\Services\Documents\Queries\GetUserUploadedDocumentsQuery;
 use App\Services\Documents\Repositories\DocumentRepository;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -155,6 +156,10 @@ class DocumentController extends Controller
 
         $action->execute($id, $data['reason'], $request->user());
 
+        if (str_contains((string) url()->previous(), '/tai-lieu/' . $id)) {
+            return redirect()->route('documents.my-documents')->with('success', 'Đã chuyển tài liệu vào thùng rác.');
+        }
+
         return back()->with('success', 'Đã chuyển tài liệu vào thùng rác.');
     }
 
@@ -168,16 +173,25 @@ class DocumentController extends Controller
         return back()->with('success', 'Đã gửi yêu cầu gỡ tài liệu đến hàng đợi xét duyệt.');
     }
 
-    // Danh sách tài liệu hợp lệ của người dùng hiện tại (phục vụ chọn nhanh khi đóng góp Bounty)
-    public function myDocuments(Request $request): JsonResponse
+    // Trang quản lý tài liệu cá nhân (/tai-lieu/cua-toi) & JSON API chọn nhanh khi nộp Bounty
+    public function myDocuments(Request $request, GetUserUploadedDocumentsQuery $query): InertiaResponse|JsonResponse
     {
-        $documents = TaiLieu::query()
-            ->where('ma_nguoi_dang', $request->user()->getKey())
-            ->where('trang_thai', 'DA_DUYET')
-            ->with('monHoc:ma_mon_hoc,ten_mon_hoc,ma_hoc_phan')
-            ->latest('ma_tai_lieu')
-            ->get(['ma_tai_lieu', 'tieu_de', 'phan_loai', 'ma_mon_hoc', 'dinh_dang_tep', 'dung_luong_kb']);
+        if ($request->wantsJson() && !$request->header('X-Inertia')) {
+            $documents = TaiLieu::query()
+                ->where('ma_nguoi_dang', $request->user()->getKey())
+                ->where('trang_thai', 'DA_DUYET')
+                ->with('monHoc:ma_mon_hoc,ten_mon_hoc,ma_hoc_phan')
+                ->latest('ma_tai_lieu')
+                ->get(['ma_tai_lieu', 'tieu_de', 'phan_loai', 'ma_mon_hoc', 'dinh_dang_tep', 'dung_luong_kb']);
 
-        return response()->json($documents);
+            return response()->json($documents);
+        }
+
+        $pageData = $query->execute(
+            $request->user(),
+            $request->only(['status', 'search', 'category', 'sort'])
+        );
+
+        return Inertia::render('Documents/MyDocuments', $pageData);
     }
 }

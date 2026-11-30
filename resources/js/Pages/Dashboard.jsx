@@ -80,9 +80,9 @@ function SectionHeader({ title, description, action }) {
     );
 }
 
-function StatCard({ label, value, description, icon: Icon, tag }) {
-    return (
-        <article className="rounded-xl border border-slate-200/80 bg-white p-5 shadow-xs transition-colors hover:border-slate-300">
+function StatCard({ label, value, description, icon: Icon, tag, href }) {
+    const content = (
+        <>
             <div className="flex items-center justify-between gap-3">
                 <span className="text-xs font-medium text-slate-500">
                     {label}
@@ -100,10 +100,30 @@ function StatCard({ label, value, description, icon: Icon, tag }) {
                 </span>
             </div>
 
-            <div className="mt-3 flex items-center gap-1.5 text-xs text-slate-500 border-t border-slate-100 pt-3">
-                <Icon size={14} className="shrink-0 text-slate-400" />
-                <span className="truncate">{description}</span>
+            <div className="mt-3 flex items-center justify-between gap-1.5 text-xs text-slate-500 border-t border-slate-100 pt-3">
+                <span className="flex items-center gap-1.5 truncate">
+                    <Icon size={14} className="shrink-0 text-slate-400" />
+                    <span className="truncate">{description}</span>
+                </span>
+                {href && <ArrowRight size={13} className="shrink-0 text-[#005BAA]" />}
             </div>
+        </>
+    );
+
+    if (href) {
+        return (
+            <Link
+                href={href}
+                className="block rounded-xl border border-slate-200/80 bg-white p-5 shadow-xs transition-colors hover:border-[#005BAA]/50"
+            >
+                {content}
+            </Link>
+        );
+    }
+
+    return (
+        <article className="rounded-xl border border-slate-200/80 bg-white p-5 shadow-xs transition-colors hover:border-slate-300">
+            {content}
         </article>
     );
 }
@@ -314,9 +334,10 @@ export default function Dashboard() {
                         <StatCard
                             label="Tài liệu đã đóng góp"
                             value={stats.myDocuments ?? 0}
-                            description="Tài liệu bạn đã đăng tải và duyệt"
+                            description="Xem & quản lý tài liệu của tôi"
                             icon={FileText}
-                            tag="Kho lưu trữ"
+                            tag="Kho cá nhân"
+                            href="/tai-lieu/cua-toi"
                         />
 
                         <StatCard
