@@ -21,15 +21,6 @@ class NotificationRecipientPolicy
             ->get();
     }
 
-    // Lấy danh sách Quản trị viên xử lý hồ sơ KYC cựu sinh viên (UC-MOD-07, UC-ADM-01)
-    public function getAdminsForKyc(): Collection
-    {
-        return NguoiDung::query()
-            ->where('trang_thai', TrangThaiNguoiDung::DANG_HOAT_DONG)
-            ->where('vai_tro', VaiTroNguoiDung::QUAN_TRI_VIEN)
-            ->get();
-    }
-
     // Lấy danh sách Kiểm duyệt viên xử lý báo cáo vi phạm bài đánh giá (UC-MOD-03)
     public function getModeratorsForReviewReports(): Collection
     {

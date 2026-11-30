@@ -5,7 +5,6 @@ namespace App\Services\Notifications;
 use App\Models\DapUngYeuCauTaiLieu;
 use App\Models\TaiLieu;
 use App\Models\YeuCauTaiLieu;
-use App\Models\YeuCauXacThuc;
 use App\Services\Notifications\DTOs\NotificationPayload;
 use App\Enums\NotificationCategory;
 use App\Enums\NotificationType;
@@ -179,43 +178,6 @@ class NotificationPayloadBuilder
             actionUrl: "/quan-tri/danh-gia-mon-hoc",
             metadata: ['review_id' => $reviewId, 'report_count' => $reportCount],
             idempotencyKey: "review_rep_{$reviewId}_{$reportCount}"
-        );
-    }
-
-    // UC-MOD-07 & UC-ADM-01: Hồ sơ KYC cựu sinh viên cần xử lý
-    public function kycSubmitted(YeuCauXacThuc $kyc, string $applicantName): NotificationPayload
-    {
-        return new NotificationPayload(
-            type: NotificationType::KYC_SUBMITTED,
-            category: NotificationCategory::WORK_ITEM,
-            title: 'Hồ sơ KYC cựu sinh viên mới cần xét duyệt',
-            message: "Cựu sinh viên \"{$applicantName}\" đã gửi hồ sơ xác thực danh tính KYC cần phê duyệt.",
-            targetType: 'kyc',
-            targetId: (string) $kyc->ma_yeu_cau_xac_thuc,
-            actionUrl: "/quan-tri/yeu-cau-xac-thuc",
-            metadata: ['kyc_id' => $kyc->ma_yeu_cau_xac_thuc],
-            idempotencyKey: "kyc_sub_{$kyc->ma_yeu_cau_xac_thuc}"
-        );
-    }
-
-    // UC-ST: Kết quả phê duyệt / từ chối KYC cho Cựu sinh viên
-    public function kycDecision(YeuCauXacThuc $kyc, bool $approved, ?string $reason): NotificationPayload
-    {
-        $title = $approved ? 'Hồ sơ KYC đã được phê duyệt' : 'Hồ sơ KYC đã bị từ chối';
-        $message = $approved
-            ? 'Hồ sơ cựu sinh viên của bạn đã được duyệt thành công! Tài khoản của bạn đã được kích hoạt và cấp 100 điểm thưởng ban đầu.'
-            : 'Hồ sơ cựu sinh viên của bạn đã bị từ chối.' . (!empty($reason) ? " Lý do: {$reason}" : '');
-
-        return new NotificationPayload(
-            type: $approved ? NotificationType::KYC_APPROVED : NotificationType::KYC_REJECTED,
-            category: NotificationCategory::PERSONAL,
-            title: $title,
-            message: $message,
-            targetType: 'kyc',
-            targetId: (string) $kyc->ma_yeu_cau_xac_thuc,
-            actionUrl: $approved ? "/trang-chu" : "/xac-thuc-cuu-sinh-vien",
-            metadata: ['kyc_id' => $kyc->ma_yeu_cau_xac_thuc, 'approved' => $approved],
-            idempotencyKey: "kyc_dec_{$kyc->ma_yeu_cau_xac_thuc}"
         );
     }
 }

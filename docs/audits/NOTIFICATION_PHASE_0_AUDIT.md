@@ -81,7 +81,7 @@ app/
      - Bounty: `DocumentContributedToBountyEvent`, `BountyFulfillmentConfirmedEvent`, `BountyCancelledEvent`.
      - Document: `DocumentApprovedEvent`, `DocumentRejectedEvent`, `DocumentUploadedEvent`.
      - Review: `ReviewReportedEvent`.
-     - KYC: `KycSubmittedEvent`, `KycApprovedEvent`, `KycRejectedEvent`.
+     - KYC: Giữ cơ chế gửi trực tiếp qua các lớp Notification chuyên biệt (`AlumniKycReceivedNotification`, `NewAlumniKycNotification`, `AlumniKycDecisionNotification`) để bảo đảm tương thích ngược.
    - Các action hiện tại hoặc là gọi trực tiếp `$user->notify(...)` bên trong DB transaction (tiềm ẩn nguy cơ gửi thông báo khi rollback), hoặc hoàn toàn chưa phát thông báo (như phân hệ Bounty).
 3. **Chưa có Trang Trung tâm Thông báo (Notification Center Page)**:
    - Chưa có trang `resources/js/Pages/Notifications/Index.jsx` cho phép xem toàn bộ thông báo với phân trang, bộ lọc tab (Tất cả, Chưa đọc, Đã đọc), nút xóa từng thông báo, và điều hướng an toàn.
@@ -148,8 +148,7 @@ app/Modules/Notifications/
 │   │   ├── BountyFulfillmentConfirmedEvent.php
 │   │   ├── BountyCancelledEvent.php
 │   │   ├── DocumentModeratedEvent.php
-│   │   ├── ReviewReportedEvent.php
-│   │   └── KycDecisionEvent.php
+│   │   └── ReviewReportedEvent.php
 │   └── Services/
 │       ├── NotificationRecipientPolicy.php
 │       └── NotificationPayloadBuilder.php
@@ -161,8 +160,7 @@ app/Modules/Notifications/
 │   ├── Listeners/
 │   │   ├── SendBountyNotificationListener.php
 │   │   ├── SendDocumentModerationNotificationListener.php
-│   │   ├── SendReviewReportNotificationListener.php
-│   │   └── SendKycNotificationListener.php
+│   │   └── SendReviewReportNotificationListener.php
 │   └── Notifications/
 │       └── SystemNotification.php (Universal OOP Database Notification)
 ├── Presentation/

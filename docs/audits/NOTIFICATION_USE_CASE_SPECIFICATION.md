@@ -203,7 +203,7 @@
 - **Trạng thái:** `IMPLEMENTED`.
 
 ### UC-ST-08: Nhận thông báo khi hồ sơ xác minh KYC được chấp thuận
-- **Mã sự kiện:** `KycDecisionEvent` (với `trang_thai = DA_DUYET`)
+- **Cơ chế kích hoạt:** `ApproveKycAction` gửi trực tiếp `AlumniKycDecisionNotification` (với `decision = DA_DUYET`)
 - **Tác nhân kích hoạt:** Quản trị viên hoặc Kiểm duyệt viên thẩm định hồ sơ cựu sinh viên.
 - **Đối tượng nhận:** Người gửi hồ sơ KYC (`nguoi_dung_id`).
 - **Nội dung:**
@@ -215,7 +215,7 @@
 - **Trạng thái:** `IMPLEMENTED`.
 
 ### UC-ST-09: Nhận thông báo khi hồ sơ KYC bị từ chối
-- **Mã sự kiện:** `KycDecisionEvent` (với `trang_thai = TU_CHOI`)
+- **Cơ chế kích hoạt:** `RejectKycAction` gửi trực tiếp `AlumniKycDecisionNotification` (với `decision = TU_CHOI`)
 - **Tác nhân kích hoạt:** Người thẩm định từ chối hồ sơ kèm lý do.
 - **Đối tượng nhận:** Người gửi hồ sơ KYC (`nguoi_dung_id`).
 - **Nội dung:**
@@ -264,7 +264,7 @@
 - **Trạng thái:** `IMPLEMENTED`.
 
 ### UC-MOD-03: Nhận thông báo mục công việc: Hồ sơ KYC mới chờ duyệt
-- **Mã sự kiện:** `KycSubmittedEvent`
+- **Cơ chế kích hoạt:** `SubmitAlumniKycAction` gửi trực tiếp `NewAlumniKycNotification` (và `AlumniKycReceivedNotification` cho người nộp)
 - **Đối tượng nhận:** Danh sách Kiểm duyệt viên hoặc Quản trị viên phụ trách xác thực tài khoản.
 - **Nội dung:**
   - **Tiêu đề:** `Mục công việc: Hồ sơ KYC mới cần thẩm định`

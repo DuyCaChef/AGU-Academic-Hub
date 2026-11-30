@@ -49,8 +49,6 @@ app/Modules/Notifications/
 │   │   ├── BountyFulfillmentConfirmedEvent.php
 │   │   ├── DocumentContributedToBountyEvent.php
 │   │   ├── DocumentModeratedEvent.php
-│   │   ├── KycDecisionEvent.php
-│   │   ├── KycSubmittedEvent.php
 │   │   └── ReviewReportedEvent.php
 │   └── Services/
 │       ├── NotificationPayloadBuilder.php
@@ -61,7 +59,6 @@ app/Modules/Notifications/
 │   ├── Listeners/
 │   │   ├── BountyNotificationListener.php
 │   │   ├── DocumentModerationNotificationListener.php
-│   │   ├── KycNotificationListener.php
 │   │   └── ReviewNotificationListener.php
 │   └── Notifications/
 │       └── SystemNotification.php
@@ -76,16 +73,15 @@ app/Modules/Notifications/
 ```
 
 ### 2.1. Domain Layer (Lõi nghiệp vụ & Quy tắc miền)
-- **`NotificationType`**: Enum định danh 17 loại thông báo nghiệp vụ thuộc toàn hệ thống (Bounties, Documents, Reviews, KYC, System).
+- **`NotificationType`**: Enum định danh các loại thông báo nghiệp vụ thuộc toàn hệ thống (Bounties, Documents, Reviews, KYC, System).
 - **`NotificationCategory`**: Enum phân loại `PERSONAL` (thông báo cá nhân của người dùng) và `WORK_ITEM` (danh mục công việc kiểm duyệt/vận hành của Mod/Admin).
-- **Domain Events**: Các sự kiện bất biến (Immutable Events) đại diện cho một sự thật nghiệp vụ đã xảy ra:
+- **Domain Events**: 5 sự kiện bất biến (Immutable Events) đại diện cho các sự thật nghiệp vụ phát qua Event Bus:
   - `DocumentContributedToBountyEvent`
   - `BountyFulfillmentConfirmedEvent`
   - `BountyCancelledEvent`
   - `DocumentModeratedEvent`
   - `ReviewReportedEvent`
-  - `KycSubmittedEvent`
-  - `KycDecisionEvent`
+  *(Riêng phân hệ KYC Cựu sinh viên sử dụng trực tiếp các lớp Laravel Notification chuyên biệt `AlumniKycReceivedNotification`, `NewAlumniKycNotification`, `AlumniKycDecisionNotification` trong các Action xác thực).*
 - **Domain Services**:
   - `NotificationRecipientPolicy`: Đóng gói toàn bộ logic xác định người nhận theo RBAC (tìm danh sách Moderator đang hoạt động, lọc theo thẩm quyền khoa hoặc chuyên ngành, xác định quyền Admin). Ngăn chặn việc phân tán câu lệnh query người nhận rải rác trong code nghiệp vụ.
   - `NotificationPayloadBuilder`: Chuẩn hóa việc dựng dữ liệu thông báo từ đối tượng nghiệp vụ, đảm bảo thông điệp đồng nhất theo tài liệu đặc tả Use Case.
@@ -183,8 +179,6 @@ classDiagram
         +forBountyCancelled(...) NotificationPayload
         +forDocumentModerated(...) NotificationPayload
         +forReviewReported(...) NotificationPayload
-        +forKycSubmitted(...) NotificationPayload
-        +forKycDecision(...) NotificationPayload
     }
 
     class NotificationController {

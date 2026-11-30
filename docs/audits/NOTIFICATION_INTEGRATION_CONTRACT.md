@@ -108,31 +108,9 @@ Tất cả các event được đặt tại namespace: `App\Modules\Notification
   ```
 
 ### 2.4. Module Định danh & KYC (Identity & KYC)
-- **`KycSubmittedEvent`**
-  ```php
-  namespace App\Modules\Notifications\Domain\Events;
-
-  class KycSubmittedEvent
-  {
-      public function __construct(
-          public readonly int $nguoiDungId,
-          public readonly string $loaiXacThuc = 'CUU_SINH_VIEN'
-      ) {}
-  }
-  ```
-- **`KycDecisionEvent`**
-  ```php
-  namespace App\Modules\Notifications\Domain\Events;
-
-  class KycDecisionEvent
-  {
-      public function __construct(
-          public readonly int $nguoiDungId,
-          public readonly string $trangThai, // 'DA_DUYET' | 'TU_CHOI'
-          public readonly ?string $lyDo = null
-      ) {}
-  }
-  ```
+- Phân hệ KYC Cựu sinh viên gửi thông báo trực tiếp qua các lớp Laravel Notification chuyên biệt thay vì qua Domain Event nhằm bảo toàn cấu trúc dữ liệu bảng `notifications` và bộ kiểm thử tích hợp:
+  - `SubmitAlumniKycAction`: gửi `AlumniKycReceivedNotification` (cho ứng viên) và `NewAlumniKycNotification` (cho Quản trị viên & Kiểm duyệt viên).
+  - `ApproveKycAction` / `RejectKycAction`: gửi `AlumniKycDecisionNotification` (cho ứng viên kèm kết quả và lý do).
 
 ---
 

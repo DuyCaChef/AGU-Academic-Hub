@@ -6,12 +6,9 @@ use App\Events\BountyCancelledEvent;
 use App\Events\BountyFulfillmentConfirmedEvent;
 use App\Events\DocumentContributedToBountyEvent;
 use App\Events\DocumentModeratedEvent;
-use App\Events\KycDecisionEvent;
-use App\Events\KycSubmittedEvent;
 use App\Events\ReviewReportedEvent;
 use App\Listeners\BountyNotificationListener;
 use App\Listeners\DocumentModerationNotificationListener;
-use App\Listeners\KycNotificationListener;
 use App\Listeners\ReviewNotificationListener;
 use App\Services\Notifications\Adapters\LaravelNotificationDispatcher;
 use App\Services\Notifications\Contracts\NotificationDispatcherInterface;
@@ -64,14 +61,6 @@ class AppServiceProvider extends ServiceProvider
         Event::listen(
             ReviewReportedEvent::class,
             [ReviewNotificationListener::class, 'handle']
-        );
-        Event::listen(
-            KycSubmittedEvent::class,
-            [KycNotificationListener::class, 'handleKycSubmitted']
-        );
-        Event::listen(
-            KycDecisionEvent::class,
-            [KycNotificationListener::class, 'handleKycDecision']
         );
     }
 }

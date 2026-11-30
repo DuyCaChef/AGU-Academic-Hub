@@ -8,7 +8,7 @@
 Module Thông báo (Notification Module) đã được triển khai hoàn chỉnh theo mô hình **Kiến trúc phân tầng hướng miền (Domain-Driven Clean Layered Architecture)** và **Lập trình hướng đối tượng (OOP)**. Toàn bộ logic lưu trữ, điều phối, chống trùng lặp, bảo mật và phân quyền được quy tụ về một module lõi dùng chung, loại bỏ sự trùng lặp và phân mảnh giữa các phân hệ nghiệp vụ.
 
 ### Các chỉ số chính:
-- **Số tệp mã nguồn mới tạo lập:** 21 tệp (gồm Enums, DTOs, Actions, Queries, Events, Listeners, Services, Controller, Resources, Provider, Frontend View và Test Suite).
+- **Số tệp mã nguồn mới tạo lập:** 18 tệp (gồm Enums, DTOs, Actions, Queries, Events, Listeners, Services, Controller, Resources, Provider, Frontend View và Test Suite).
 - **Số tệp mã nguồn hiện có được cập nhật / tích hợp:** 9 tệp.
 - **Tương thích ngược (Backward Compatibility):** Đạt 100% với các route hiện tại (`/thong-bao`, `/thong-bao/{id}/doc`, `/thong-bao/doc-tat-ca`) và component `NotificationDropdown.jsx`.
 - **Database Migrations mới:** 0 (Tận dụng hoàn hảo bảng chuẩn `notifications` và mô hình quan hệ đa hình của Laravel).
@@ -29,8 +29,6 @@ Module Thông báo (Notification Module) đã được triển khai hoàn chỉn
 | `app/Modules/Notifications/Domain/Events/BountyCancelledEvent.php` | Domain | Event phát khi hủy yêu cầu Bounty & hoàn tiền cọc |
 | `app/Modules/Notifications/Domain/Events/DocumentModeratedEvent.php` | Domain | Event phát khi tài liệu được duyệt/từ chối |
 | `app/Modules/Notifications/Domain/Events/ReviewReportedEvent.php` | Domain | Event phát khi bài đánh giá môn học bị báo cáo |
-| `app/Modules/Notifications/Domain/Events/KycSubmittedEvent.php` | Domain | Event phát khi nộp hồ sơ xác thực KYC |
-| `app/Modules/Notifications/Domain/Events/KycDecisionEvent.php` | Domain | Event phát khi hồ sơ KYC được duyệt hoặc từ chối |
 | `app/Modules/Notifications/Domain/Services/NotificationRecipientPolicy.php` | Domain | Logic RBAC xác định người nhận (Moderators, Admins) |
 | `app/Modules/Notifications/Domain/Services/NotificationPayloadBuilder.php` | Domain | Factory chuẩn hóa việc khởi tạo `NotificationPayload` |
 | `app/Modules/Notifications/Application/DTOs/NotificationPayload.php` | Application | DTO chứa dữ liệu thông báo kèm sanitization chống Open Redirect |
@@ -45,7 +43,6 @@ Module Thông báo (Notification Module) đã được triển khai hoàn chỉn
 | `app/Modules/Notifications/Infrastructure/Listeners/BountyNotificationListener.php` | Infrastructure | Listener xử lý các sự kiện Bounty |
 | `app/Modules/Notifications/Infrastructure/Listeners/DocumentModerationNotificationListener.php` | Infrastructure | Listener xử lý sự kiện kiểm duyệt tài liệu |
 | `app/Modules/Notifications/Infrastructure/Listeners/ReviewNotificationListener.php` | Infrastructure | Listener xử lý sự kiện báo cáo bài đánh giá |
-| `app/Modules/Notifications/Infrastructure/Listeners/KycNotificationListener.php` | Infrastructure | Listener xử lý các sự kiện hồ sơ KYC |
 | `app/Modules/Notifications/Presentation/Http/Controllers/NotificationController.php` | Presentation | Controller xử lý request hiển thị, phân trang, đánh dấu đọc, xóa |
 | `app/Modules/Notifications/Presentation/Http/Resources/NotificationResource.php` | Presentation | Resource chuẩn hóa dữ liệu JSON trả về client |
 | `app/Modules/Notifications/NotificationsServiceProvider.php` | Infrastructure | Service Provider đăng ký DI container, routing, events-listeners |
